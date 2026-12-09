@@ -37,8 +37,13 @@ Cloudflare secrets only.
 
 1. Import/fork the Titanium tree (`jqssun/android-titanium-browser`) so
    `build.sh` exists at the repository root, keeping its license files.
-2. Add Actions secrets per upstream README: base64 `keystore.jks` and
-   `local.properties` contents. Never commit them.
+2. Signing: for Phase 0 the workflow generates an ephemeral debug
+   keystore inside the run when no secrets are set (installable test APK;
+   later properly signed builds will not install over it). Before any
+   sale build, add Actions secrets instead: `STORE_TEST_JKS` = base64 of
+   the keystore `.jks`, `LOCAL_TEST_JKS` = base64 of `local.properties`
+   (`keyAlias`/`keyPassword`/`storePassword`) — upstream naming is
+   swapped, follow exactly. Never commit them or send them in chat.
 3. Run the `Velira Chromium Build (Phase 0)` workflow. Public-repository
    Actions minutes are free; a Chromium build takes roughly 1-4 hours.
 4. The workflow never uploads a plain APK artifact (that would bypass
