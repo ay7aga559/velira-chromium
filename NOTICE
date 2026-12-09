@@ -1,0 +1,9 @@
+Velira Chromium
+Based on Titanium Browser (jqssun/android-titanium-browser), itself based
+on GrapheneOS Vanadium patches and Chromium. Those components remain under
+their original licenses (GPL-2.0 for the Titanium/Vanadium patch stack;
+BSD-style licenses for Chromium itself). Keep all upstream copyright and
+license notices when importing the Titanium tree.
+
+The Velira name and shield logo are not licensed under the GPL.
+No signing keys or activation-server secrets are part of this source tree.

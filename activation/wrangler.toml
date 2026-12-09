@@ -1,0 +1,13 @@
+name = "velira-activation"
+main = "worker.js"
+compatibility_date = "2026-12-09"
+workers_dev = true
+
+[vars]
+GITHUB_OWNER = "ay7aga559"
+GITHUB_REPO = "velira"
+
+[[kv_namespaces]]
+binding = "CODES"
+# Replace with the id printed by: wrangler kv namespace create CODES
+id = "<your-kv-namespace-id>"

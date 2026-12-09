@@ -1,0 +1,17 @@
+{
+  "files": [
+    {
+      "abi": "universal",
+      "assetId": 0,
+      "density": "any",
+      "language": "any",
+      "name": "Velira_Browser_1.0.apk",
+      "sha256": "254317a5a6bedb6f45f38576c477d7773812200a00df51f59364fb824d081b8a",
+      "size": 1641695
+    }
+  ],
+  "minVersionCode": 0,
+  "notes": "",
+  "versionCode": 100,
+  "versionName": "1.0"
+}
