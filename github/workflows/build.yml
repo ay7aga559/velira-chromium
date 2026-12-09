@@ -1,0 +1,39 @@
+name: Velira Chromium Build (Phase 0)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: true
+      - name: Check Titanium tree imported
+        run: |
+          if [ ! -f build.sh ]; then
+            echo "Titanium tree not imported yet - Phase 0 setup incomplete."
+            exit 1
+          fi
+      - name: Build
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: ./build.sh
+      - name: Hash APKs
+        run: find . -name '*.apk' -exec sha256sum {} \; | tee apk-hashes.txt
+      - name: Encrypt APKs if passphrase secret is set
+        env:
+          ARTIFACT_PASSPHRASE: ${{ secrets.ARTIFACT_PASSPHRASE }}
+        run: |
+          if [ -n "$ARTIFACT_PASSPHRASE" ]; then
+            tar cf - $(find . -name '*.apk') | openssl enc -aes-256-cbc -pbkdf2 -pass env:ARTIFACT_PASSPHRASE -out velira-apks.tar.enc
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: velira-chromium-phase0
+          path: |
+            apk-hashes.txt
+            velira-apks.tar.enc
+          if-no-files-found: ignore
