@@ -1,4 +1,8 @@
 name: Velira Chromium Build (Phase 0)
+# Public repo: free Actions minutes. Upstream Titanium tree must be
+# imported so build.sh exists at root. Secrets (never committed):
+# keystore.jks base64 + local.properties per upstream README,
+# optional ARTIFACT_PASSPHRASE for encrypted test artifact.
 on:
   workflow_dispatch:
 permissions:
@@ -17,11 +21,29 @@ jobs:
             echo "Titanium tree not imported yet - Phase 0 setup incomplete."
             exit 1
           fi
+      - name: Ephemeral Phase 0 signing if secrets absent
+        env:
+          LOCAL_TEST_JKS: ${{ secrets.LOCAL_TEST_JKS }}
+          STORE_TEST_JKS: ${{ secrets.STORE_TEST_JKS }}
+        run: |
+          if [ -n "$LOCAL_TEST_JKS" ] && [ -n "$STORE_TEST_JKS" ]; then
+            echo "Using repository signing secrets."
+            echo "LOCAL_TEST_JKS=$LOCAL_TEST_JKS" >> "$GITHUB_ENV"
+            echo "STORE_TEST_JKS=$STORE_TEST_JKS" >> "$GITHUB_ENV"
+            exit 0
+          fi
+          echo "No signing secrets: generating ephemeral Phase 0 keystore (test only, later signed builds will not install over it)."
+          PASS=$(openssl rand -hex 16)
+          echo "::add-mask::$PASS"
+          keytool -genkeypair -keystore /tmp/phase0.jks -alias velira-phase0 -keyalg RSA -keysize 2048 -validity 365 -storepass "$PASS" -keypass "$PASS" -dname "CN=Velira Phase 0"
+          printf 'keyAlias=velira-phase0\nkeyPassword=%s\nstorePassword=%s\n' "$PASS" "$PASS" > /tmp/local.properties
+          echo "LOCAL_TEST_JKS=$(base64 -w0 /tmp/local.properties)" >> "$GITHUB_ENV"
+          echo "STORE_TEST_JKS=$(base64 -w0 /tmp/phase0.jks)" >> "$GITHUB_ENV"
       - name: Build
         env:
           DEBIAN_FRONTEND: noninteractive
         run: ./build.sh
-      - name: Hash APKs
+      - name: Hash APKs (no plain artifact - activation sale model)
         run: find . -name '*.apk' -exec sha256sum {} \; | tee apk-hashes.txt
       - name: Encrypt APKs if passphrase secret is set
         env:
