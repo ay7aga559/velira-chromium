@@ -42,7 +42,7 @@ jobs:
       - name: Build
         env:
           DEBIAN_FRONTEND: noninteractive
-        run: ./build.sh
+        run: bash build.sh
       - name: Hash APKs (no plain artifact - activation sale model)
         run: find . -name '*.apk' -exec sha256sum {} \; | tee apk-hashes.txt
       - name: Encrypt APKs if passphrase secret is set
