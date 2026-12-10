@@ -1,3 +1,10 @@
+git config --global user.name "Velira Build"
+git config --global user.email "velira-build@users.noreply.github.com"
+export GIT_AUTHOR_NAME="Velira Build"
+export GIT_AUTHOR_EMAIL="velira-build@users.noreply.github.com"
+export GIT_COMMITTER_NAME="Velira Build"
+export GIT_COMMITTER_EMAIL="velira-build@users.noreply.github.com"
+
 export SCRIPT_DIR=$(realpath $(dirname $0))
 
 replace() {
